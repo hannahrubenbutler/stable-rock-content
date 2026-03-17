@@ -214,7 +214,7 @@ function ReviewCard({
         approved_by: approverName,
         approved_at: new Date().toISOString(),
       });
-      await updateRequest.mutateAsync({ id: request.id, stage: 'Scheduled' } as any);
+      await updateRequest.mutateAsync({ id: request.id, stage: 'Scheduled' });
       toast.success('Approved! Post is now scheduled.');
     } catch {
       toast.error('Failed to approve');
@@ -236,7 +236,7 @@ function ReviewCard({
         status: 'Changes Requested',
         feedback: feedbackText,
       });
-      await updateRequest.mutateAsync({ id: request.id, stage: 'Changes Requested' } as any);
+      await updateRequest.mutateAsync({ id: request.id, stage: 'Changes Requested' });
       toast.success('Changes requested — Archway will revise this');
       setShowFeedback(false);
       setFeedbackText('');

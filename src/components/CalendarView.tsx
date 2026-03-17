@@ -23,7 +23,7 @@ export default function CalendarView({ onRequestClick }: CalendarViewProps) {
     requests.forEach((r) => {
       if (r.owner) set.add(r.owner);
       if (r.submitter_name) set.add(r.submitter_name);
-      if ((r as any).contact_person) set.add((r as any).contact_person);
+      if (r.contact_person) set.add(r.contact_person);
     });
     return Array.from(set).sort();
   }, [requests]);
@@ -32,7 +32,7 @@ export default function CalendarView({ onRequestClick }: CalendarViewProps) {
   const filteredRequests = useMemo(() => {
     return requests.filter((r) => {
       if (serviceFilter && r.service_line !== serviceFilter) return false;
-      if (personFilter && r.owner !== personFilter && r.submitter_name !== personFilter && (r as any).contact_person !== personFilter) return false;
+      if (personFilter && r.owner !== personFilter && r.submitter_name !== personFilter && r.contact_person !== personFilter) return false;
       return true;
     });
   }, [requests, serviceFilter, personFilter]);
@@ -78,11 +78,10 @@ export default function CalendarView({ onRequestClick }: CalendarViewProps) {
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   const renderRangeBadge = (r: Request) => {
-    const req = r as any;
-    if (req.date_mode === 'range' && req.date_range_end) {
+    if (r.date_mode === 'range' && r.date_range_end) {
       return (
         <span className="ml-0.5 text-[8px] opacity-80">
-          →{format(parseISO(req.date_range_end), 'M/d')}
+          →{format(parseISO(r.date_range_end), 'M/d')}
         </span>
       );
     }
@@ -187,14 +186,13 @@ export default function CalendarView({ onRequestClick }: CalendarViewProps) {
                 </h3>
                 <div className="space-y-1.5">
                   {reqs.map((r) => {
-                    const rr = r as any;
                     return (
                       <button key={r.id} onClick={() => onRequestClick(r)} className="w-full text-left text-xs font-body text-muted-foreground hover:text-foreground flex items-center gap-2">
                         <ContentTypeBadge label={r.content_type} />
                         <span className="truncate flex-1">{r.title}</span>
                         <span className="shrink-0 text-[10px]">
                           {r.target_date && format(parseISO(r.target_date), 'MMM d')}
-                          {rr.date_mode === 'range' && rr.date_range_end && ` – ${format(parseISO(rr.date_range_end), 'MMM d')}`}
+                          {r.date_mode === 'range' && r.date_range_end && ` – ${format(parseISO(r.date_range_end), 'MMM d')}`}
                         </span>
                       </button>
                     );

@@ -81,7 +81,7 @@ export default function SubmitForm({ onNavigateToRequests }: { onNavigateToReque
           service_line: serviceLine,
           content_type: ct,
           stage: 'Requested',
-          priority: form.priority as any,
+          priority: form.priority as 'High' | 'Medium' | 'Low',
           target_date: dateMode === 'flexible' ? null : (targetDate || null),
           event_promo_date: null,
           context: form.context || null,
@@ -95,7 +95,7 @@ export default function SubmitForm({ onNavigateToRequests }: { onNavigateToReque
           flexible_date_text: dateMode === 'flexible' ? (flexibleDateText || null) : null,
           has_hard_deadline: hasHardDeadline,
           deadline_text: hasHardDeadline ? (deadlineText || null) : null,
-        } as any);
+        });
 
         createdRequestCount += 1;
 

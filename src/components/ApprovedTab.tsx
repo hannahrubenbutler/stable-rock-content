@@ -31,8 +31,8 @@ export default function ApprovedTab({ onRequestClick }: ApprovedTabProps) {
       const cs = getClientStatus(r.stage);
       return cs.tab === 'approved' && cs.label === 'Published';
     }).sort((a, b) => {
-      const aDate = (a as any).actual_publish_date || a.updated_at;
-      const bDate = (b as any).actual_publish_date || b.updated_at;
+      const aDate = a.actual_publish_date || a.updated_at;
+      const bDate = b.actual_publish_date || b.updated_at;
       return bDate > aDate ? 1 : -1;
     });
   }, [requests]);
@@ -128,9 +128,8 @@ export default function ApprovedTab({ onRequestClick }: ApprovedTabProps) {
           </h2>
           <div className="space-y-2">
             {publishedRequests.map((r) => {
-              const req = r as any;
-              const displayDate = req.actual_publish_date
-                ? format(parseISO(req.actual_publish_date), 'MMM d, yyyy')
+              const displayDate = r.actual_publish_date
+                ? format(parseISO(r.actual_publish_date), 'MMM d, yyyy')
                 : format(parseISO(r.updated_at), 'MMM d, yyyy');
               return (
                 <button

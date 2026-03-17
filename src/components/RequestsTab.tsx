@@ -72,7 +72,6 @@ export default function RequestsTab({ onRequestClick }: RequestsTabProps) {
         <div className="space-y-2">
           {filtered.map((r) => {
             const cs = getClientStatus(r.stage);
-            const req = r as any;
             return (
               <button
                 key={r.id}
@@ -93,9 +92,9 @@ export default function RequestsTab({ onRequestClick }: RequestsTabProps) {
                           Due {format(parseISO(r.target_date), 'MMM d, yyyy')}
                         </span>
                       )}
-                      {req.contact_person && (
+                      {r.contact_person && (
                         <span className="text-[11px] font-body text-muted-foreground">
-                          · {req.contact_person}
+                          · {r.contact_person}
                         </span>
                       )}
                     </div>

@@ -227,7 +227,7 @@ export function useCreateCreative() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (creative: { request_id: string; version: number; graphic_url?: string; graphic_file_name?: string; caption?: string; platform?: string; scheduled_datetime?: string; status?: string }) => {
-      const { data, error } = await supabase.from('creatives').insert(creative as any).select().single();
+      const { data, error } = await supabase.from('creatives').insert(creative).select().single();
       if (error) throw error;
       return data as Creative;
     },
@@ -264,13 +264,14 @@ export function useUploadCreativeGraphic() {
 }
 
 // Batch fetch comment and file counts for all requests
+// Uses minimal select (id + request_id) to reduce payload size
 export function useRequestMetaCounts() {
   return useQuery({
     queryKey: ['request-meta-counts'],
     queryFn: async () => {
       const [commentsRes, filesRes] = await Promise.all([
-        supabase.from('comments').select('request_id'),
-        supabase.from('file_references').select('request_id'),
+        supabase.from('comments').select('request_id', { count: 'exact', head: false }),
+        supabase.from('file_references').select('request_id', { count: 'exact', head: false }),
       ]);
 
       const commentCounts: Record<string, number> = {};

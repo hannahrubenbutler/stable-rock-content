@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { Request, useCreatives, useCreateCreative, useUpdateCreative, useUploadCreativeGraphic, useUpdateRequest } from '@/hooks/useData';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
+import { inputClass, labelClass } from '@/lib/styles';
 
 interface CreativeTabProps {
   request: Request;
@@ -105,7 +106,7 @@ export default function CreativeTab({ request }: CreativeTabProps) {
       }
 
       // Auto-advance request stage to Client Review
-      await updateRequest.mutateAsync({ id: request.id, stage: 'Client Review' } as any);
+      await updateRequest.mutateAsync({ id: request.id, stage: 'Client Review' });
       toast.success('Sent for approval — request moved to Client Review!');
     } catch {
       toast.error('Failed to send for approval');
@@ -128,7 +129,7 @@ export default function CreativeTab({ request }: CreativeTabProps) {
         approved_by: approverName,
         approved_at: new Date().toISOString(),
       });
-      await updateRequest.mutateAsync({ id: request.id, stage: 'Scheduled' } as any);
+      await updateRequest.mutateAsync({ id: request.id, stage: 'Scheduled' });
       localStorage.setItem('sr_submitter_name', approverName);
       toast.success('Approved! Post is now scheduled.');
     } catch {
@@ -160,9 +161,6 @@ export default function CreativeTab({ request }: CreativeTabProps) {
       setSaving(false);
     }
   };
-
-  const inputClass = "w-full text-sm font-body bg-background border border-border rounded px-2 py-1.5 text-foreground";
-  const labelClass = "text-xs font-medium font-body text-muted-foreground";
 
   return (
     <div className="space-y-4">

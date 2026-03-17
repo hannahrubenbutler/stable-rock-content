@@ -43,14 +43,12 @@ export default function AllRequests({ onRequestClick, initialStageFilter }: AllR
       if (serviceFilter && r.service_line !== serviceFilter) return false;
       if (contentFilter && r.content_type !== contentFilter) return false;
       if (stageFilter && r.stage !== stageFilter) return false;
-      if (personFilter && r.owner !== personFilter && r.submitter_name !== personFilter && (r as any).contact_person !== personFilter) return false;
+      if (personFilter && r.owner !== personFilter && r.submitter_name !== personFilter && r.contact_person !== personFilter) return false;
       return true;
     });
     return result.sort((a, b) => {
-      const aReq = a as any;
-      const bReq = b as any;
-      const aFlex = aReq.date_mode === 'flexible' || !a.target_date;
-      const bFlex = bReq.date_mode === 'flexible' || !b.target_date;
+      const aFlex = a.date_mode === 'flexible' || !a.target_date;
+      const bFlex = b.date_mode === 'flexible' || !b.target_date;
       if (aFlex && !bFlex) return 1;
       if (!aFlex && bFlex) return -1;
       if (aFlex && bFlex) return 0;
@@ -63,36 +61,35 @@ export default function AllRequests({ onRequestClick, initialStageFilter }: AllR
     requests.forEach((r) => {
       if (r.owner) set.add(r.owner);
       if (r.submitter_name) set.add(r.submitter_name);
-      if ((r as any).contact_person) set.add((r as any).contact_person);
+      if (r.contact_person) set.add(r.contact_person);
     });
     return Array.from(set).sort();
   }, [requests]);
 
   const handleStageChange = (id: string, newStage: string) => {
     if (!isAdmin) return;
-    updateRequest.mutate({ id, stage: newStage as any });
+    updateRequest.mutate({ id, stage: newStage as Request['stage'] });
   };
 
   const handleOwnerChange = (id: string, newOwner: string) => {
     if (!isAdmin) return;
-    updateRequest.mutate({ id, owner: newOwner } as any);
+    updateRequest.mutate({ id, owner: newOwner });
   };
 
-  const formatDateCell = (r: any) => {
-    const req = r as any;
-    if (req.date_mode === 'flexible') {
+  const formatDateCell = (r: Request) => {
+    if (r.date_mode === 'flexible') {
       if (r.target_date) {
         return <span className="text-muted-foreground">{format(parseISO(r.target_date), 'MMM d, yyyy')}</span>;
       }
       return <span className="text-muted-foreground/60 italic">Flexible</span>;
     }
-    if (req.date_mode === 'range' && r.target_date) {
+    if (r.date_mode === 'range' && r.target_date) {
       return (
         <span className="text-muted-foreground">
           {format(parseISO(r.target_date), 'MMM d')}
-          {req.date_range_end && (
+          {r.date_range_end && (
             <span className="ml-1 text-[10px] bg-muted px-1.5 py-0.5 rounded">
-              – {format(parseISO(req.date_range_end), 'MMM d')}
+              – {format(parseISO(r.date_range_end), 'MMM d')}
             </span>
           )}
         </span>
@@ -166,7 +163,6 @@ export default function AllRequests({ onRequestClick, initialStageFilter }: AllR
                 </td></tr>
               ) : (
                 filtered.map((r) => {
-                  const req = r as any;
                   const cc = metaCounts?.commentCounts[r.id] || 0;
                   const fc = metaCounts?.fileCounts[r.id] || 0;
                   const aging = isAging(r);
@@ -207,9 +203,9 @@ export default function AllRequests({ onRequestClick, initialStageFilter }: AllR
                               📅 {format(parseISO(r.event_promo_date), 'MMM d')}
                             </span>
                           )}
-                          {req.has_hard_deadline && req.deadline_text && (
+                          {r.has_hard_deadline && r.deadline_text && (
                             <span className="text-[10px] font-body bg-destructive text-destructive-foreground px-1.5 py-0.5 rounded">
-                              🔴 {req.deadline_text}
+                              🔴 {r.deadline_text}
                             </span>
                           )}
                           {hasPendingAsset && (
@@ -260,7 +256,7 @@ export default function AllRequests({ onRequestClick, initialStageFilter }: AllR
                       <td className="px-3 py-2 text-muted-foreground max-w-[250px]">
                         <span className="whitespace-normal break-words">{r.what_needed_from_client || '–'}</span>
                       </td>
-                      <td className="px-3 py-2 text-muted-foreground">{req.contact_person || '–'}</td>
+                      <td className="px-3 py-2 text-muted-foreground">{r.contact_person || '–'}</td>
                       <td className="px-3 py-2 text-muted-foreground" onClick={(e) => e.stopPropagation()}>
                         {isAdmin ? (
                           <select

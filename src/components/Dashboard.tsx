@@ -33,7 +33,7 @@ export default function Dashboard({ onRequestClick, onTabChange }: DashboardProp
     const monthEnd = endOfMonth(now);
     return requests.filter((r) => {
       if (r.stage !== 'Published') return false;
-      const pubDate = (r as any).actual_publish_date || r.updated_at;
+      const pubDate = r.actual_publish_date || r.updated_at;
       return isWithinInterval(parseISO(pubDate), { start: monthStart, end: monthEnd });
     }).length;
   }, [requests]);
@@ -73,7 +73,7 @@ export default function Dashboard({ onRequestClick, onTabChange }: DashboardProp
   const needsClientGrouped = useMemo(() => {
     const groups: Record<string, Request[]> = {};
     needsClientAction.forEach((r) => {
-      const person = (r as any).contact_person || r.owner || 'Unassigned';
+      const person = r.contact_person || r.owner || 'Unassigned';
       if (!groups[person]) groups[person] = [];
       groups[person].push(r);
     });

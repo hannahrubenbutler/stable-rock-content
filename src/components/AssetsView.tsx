@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAssets, useCreateAsset, useUpdateAsset, useRequests } from '@/hooks/useData';
+import { Asset, useAssets, useCreateAsset, useUpdateAsset, useRequests } from '@/hooks/useData';
 import { ASSET_STATUS_COLORS, SERVICE_LINES } from '@/lib/constants';
 import { ServiceLineBadge } from '@/components/Badges';
 import { toast } from 'sonner';
@@ -30,7 +30,7 @@ export default function AssetsView() {
         due_date: newDueDate || null,
         service_line: newServiceLine || null,
         notes: newNotes || null,
-      } as any);
+      });
       toast.success('Asset added');
       setNewTitle('');
       setNewDesc('');
@@ -126,8 +126,7 @@ export default function AssetsView() {
               </td></tr>
             ) : (
               assets.map((a) => {
-                const assetAny = a as any;
-                const dueStr = assetAny.due_date as string | null;
+                const dueStr = a.due_date;
                 const isAsap = dueStr?.toLowerCase() === 'asap';
                 const overdue = isOverdue(dueStr, a.status);
                 const linkedRequest = a.request_id ? requestMap.get(a.request_id) : null;
@@ -142,7 +141,7 @@ export default function AssetsView() {
                       )}
                     </td>
                     <td className="px-3 py-2">
-                      {assetAny.service_line ? <ServiceLineBadge label={assetAny.service_line} /> : <span className="text-muted-foreground">–</span>}
+                      {a.service_line ? <ServiceLineBadge label={a.service_line} /> : <span className="text-muted-foreground">–</span>}
                     </td>
                     <td className="px-3 py-2 text-muted-foreground">{a.description || '–'}</td>
                     <td className="px-3 py-2 text-muted-foreground">
@@ -151,7 +150,7 @@ export default function AssetsView() {
                     <td className="px-3 py-2">
                       <select
                         value={a.status}
-                        onChange={(e) => updateAsset.mutate({ id: a.id, status: e.target.value as any })}
+                        onChange={(e) => updateAsset.mutate({ id: a.id, status: e.target.value as Asset['status'] })}
                         className="text-xs bg-muted border-0 rounded px-1.5 py-1 text-foreground"
                       >
                         {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -162,7 +161,7 @@ export default function AssetsView() {
                       {overdue && <span className="mr-1">⚠️</span>}
                       {dueStr || '–'}
                     </td>
-                    <td className="px-3 py-2 text-muted-foreground">{assetAny.notes || '–'}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{a.notes || '–'}</td>
                   </tr>
                 );
               })

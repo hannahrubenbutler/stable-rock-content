@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import { Request, useUpdateRequest, useDeleteRequest, useComments, useCreateComment, useFileReferences, useUploadFile, useAssets } from '@/hooks/useData';
 import { ServiceLineBadge, ContentTypeBadge, PriorityDot } from '@/components/Badges';
 import { STAGES, SERVICE_LINES, CONTENT_TYPES, STAGE_COLORS, OWNER_OPTIONS, getClientStatus } from '@/lib/constants';
@@ -11,6 +11,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { inputClass, labelClass } from '@/lib/styles';
 
 interface DetailModalProps {
   request: Request;
@@ -29,13 +30,11 @@ export default function DetailModal({ request, onClose }: DetailModalProps) {
   const uploadFile = useUploadFile();
   const { data: assets = [] } = useAssets();
 
-  const req = request as any;
   const [editing, setEditing] = useState(false);
   const [ownerIsOther, setOwnerIsOther] = useState(() => {
-    const current = (request as any).owner;
-    return current && !(OWNER_OPTIONS as readonly string[]).includes(current);
+    return request.owner != null && !(OWNER_OPTIONS as readonly string[]).includes(request.owner);
   });
-  const [form, setForm] = useState<any>({ ...request });
+  const [form, setForm] = useState({ ...request });
   const { profile } = useAuth();
   const commentName = profile?.full_name || profile?.email || 'Unknown';
   const [commentText, setCommentText] = useState('');
@@ -51,11 +50,18 @@ export default function DetailModal({ request, onClose }: DetailModalProps) {
   }, [lastViewedKey]);
 
   // Mark as viewed on mount
-  useState(() => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(lastViewedKey, new Date().toISOString());
-    }
-  });
+  useEffect(() => {
+    localStorage.setItem(lastViewedKey, new Date().toISOString());
+  }, [lastViewedKey]);
+
+  // Close on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const unreadCommentCount = useMemo(() => {
     if (!lastViewed) return comments.length > 0 ? comments.length : 0;
@@ -78,7 +84,7 @@ export default function DetailModal({ request, onClose }: DetailModalProps) {
     }
     // Persist stage change immediately
     try {
-      await updateRequest.mutateAsync({ id: request.id, stage: newStage } as any);
+      await updateRequest.mutateAsync({ id: request.id, stage: newStage });
       toast.success(`Stage updated to ${newStage}`);
     } catch {
       toast.error('Failed to update stage');
@@ -110,7 +116,7 @@ export default function DetailModal({ request, onClose }: DetailModalProps) {
         has_hard_deadline: form.has_hard_deadline,
         deadline_text: form.deadline_text,
         actual_publish_date: form.actual_publish_date,
-      } as any);
+      });
       toast.success('Request updated');
       setEditing(false);
     } catch {
@@ -168,16 +174,13 @@ export default function DetailModal({ request, onClose }: DetailModalProps) {
 
   const isImage = (type: string | null) => type && type.startsWith('image/');
 
-  const inputClass = "w-full text-sm font-body bg-background border border-border rounded px-2 py-1.5 text-foreground";
-  const labelClass = "text-xs font-medium font-body text-muted-foreground";
-
   const formatDateInfo = () => {
-    if (req.date_mode === 'flexible') {
-      return req.flexible_date_text ? `Flexible: ${req.flexible_date_text}` : 'Flexible timing';
+    if (request.date_mode === 'flexible') {
+      return request.flexible_date_text ? `Flexible: ${request.flexible_date_text}` : 'Flexible timing';
     }
-    if (req.date_mode === 'range' && request.target_date) {
+    if (request.date_mode === 'range' && request.target_date) {
       const start = format(parseISO(request.target_date), 'MMM d, yyyy');
-      const end = req.date_range_end ? format(parseISO(req.date_range_end), 'MMM d, yyyy') : '?';
+      const end = request.date_range_end ? format(parseISO(request.date_range_end), 'MMM d, yyyy') : '?';
       return `${start} – ${end}`;
     }
     return request.target_date ? format(parseISO(request.target_date), 'MMM d, yyyy') : '–';
@@ -187,8 +190,8 @@ export default function DetailModal({ request, onClose }: DetailModalProps) {
 
   return (
     <TooltipProvider>
-      <div className="fixed inset-0 z-50 bg-foreground/50 flex items-start justify-center md:pt-12 px-0 md:px-4 overflow-y-auto">
-        <div className="bg-card border border-border rounded-none md:rounded w-full md:max-w-[700px] shadow-lg min-h-screen md:min-h-0 md:mb-8">
+      <div className="fixed inset-0 z-50 bg-foreground/50 flex items-start justify-center md:pt-12 px-0 md:px-4 overflow-y-auto" onClick={onClose}>
+        <div className="bg-card border border-border rounded-none md:rounded w-full md:max-w-[700px] shadow-lg min-h-screen md:min-h-0 md:mb-8" onClick={(e) => e.stopPropagation()}>
           {/* Header */}
           <div className="px-5 py-3 border-b border-border">
             <div className="flex items-start justify-between gap-2">
@@ -255,9 +258,9 @@ export default function DetailModal({ request, onClose }: DetailModalProps) {
                   <option value="Low">Low</option>
                 </select>
               )}
-              {req.has_hard_deadline && req.deadline_text && (
+              {request.has_hard_deadline && request.deadline_text && (
                 <span className="text-[10px] font-body bg-destructive text-destructive-foreground px-1.5 py-0.5 rounded">
-                  🔴 {req.deadline_text}
+                  🔴 {request.deadline_text}
                 </span>
               )}
             </div>
@@ -393,7 +396,7 @@ export default function DetailModal({ request, onClose }: DetailModalProps) {
                     {editing ? (
                       <input value={form.contact_person || ''} onChange={(e) => setForm({ ...form, contact_person: e.target.value || null })} className={inputClass} />
                     ) : (
-                      <p className="text-foreground">{req.contact_person || '–'}</p>
+                      <p className="text-foreground">{request.contact_person || '–'}</p>
                     )}
                   </div>
                   <div>
@@ -449,9 +452,9 @@ export default function DetailModal({ request, onClose }: DetailModalProps) {
                     <div key={field}>
                       <span className={labelClass}>{labels[field]}</span>
                       {editing ? (
-                        <textarea value={(form as any)[field] || ''} onChange={(e) => setForm({ ...form, [field]: e.target.value || null })} className={`${inputClass} min-h-[40px]`} />
+                        <textarea value={form[field] || ''} onChange={(e) => setForm({ ...form, [field]: e.target.value || null })} className={`${inputClass} min-h-[40px]`} />
                       ) : (
-                        <p className="text-xs font-body text-foreground whitespace-pre-wrap">{(form as any)[field] || '–'}</p>
+                        <p className="text-xs font-body text-foreground whitespace-pre-wrap">{form[field] || '–'}</p>
                       )}
                     </div>
                   );
